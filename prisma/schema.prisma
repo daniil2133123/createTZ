@@ -16,6 +16,8 @@ model User {
   emailVerified DateTime?
   image         String?
   role          String    @default("USER")
+  amount        Int      // Сумма в рублях
+  creditsToAdd  Int      // Сколько генераций начислить
   credits       Int       @default(3)
   accounts      Account[]
   sessions      Session[]
@@ -66,10 +68,11 @@ model Generation {
 // ... твои старые модели (User, Account, Session, Generation) ...
 
 model PaymentRequest {
-  id        String   @id @default(cuid())
-  userId    String
-  amount    Int      // Сумма в рублях (например, 500)
-  status    String   @default("PENDING") // PENDING, APPROVED, REJECTED
-  createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id])
+  id           String   @id @default(cuid())
+  userId       String
+  amount       Int      
+  creditsToAdd Int      // <-- Убедись, что эта строка есть!
+  status       String   @default("PENDING") 
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id])
 }
