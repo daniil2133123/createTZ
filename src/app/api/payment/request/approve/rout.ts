@@ -6,27 +6,29 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session || !session.user?.email) return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session || !session.user?.email) {
+      return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
+    }
 
-  const admin = await prisma.user.findUnique({ where: { email: session.user.email } });
-  if (admin?.role !== "ADMIN") return NextResponse.json({ error: "Доступ запрещен" }, { status: 403 });
+    const user = await prisma.user.findUnique({ where: { email: session.user.email } });
+    if (!user) return NextResponse.json({ error: "Пользователь не найден" }, { status: 404 });
 
-  const { requestId } = await req.json();
+    const { amount, credits } = await req.json();
 
-  const request = await prisma.paymentRequest.findUnique({ where: { id: requestId } });
-  if (!request || request.status !== "PENDING") return NextResponse.json({ error: "Заявка не найдена" }, { status: 400 });
+    await prisma.paymentRequest.create({
+      data: {
+        userId: user.id,
+        amount: amount,
+        creditsToAdd: credits,
+        status: "PENDING"
+      }
+    });
 
-  // Начисляем 50 кредитов и меняем статус заявки
-  await prisma.user.update({
-    where: { id: request.userId },
-    data: { credits: { increment: 50 } }
-  });
-  
-  await prisma.paymentRequest.update({
-    where: { id: requestId },
-    data: { status: "APPROVED" }
-  });
-
-  return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Ошибка создания заявки:", error);
+    return NextResponse.json({ error: "Ошибка сервера" }, { status: 500 });
+  }
 }
