@@ -9,20 +9,18 @@ datasource db {
 
 // Модели для Авторизации (NextAuth)
 model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String?   @unique
-  password      String?
-  emailVerified DateTime?
-  image         String?
-  role          String    @default("USER")
-  amount        Int      // Сумма в рублях
-  creditsToAdd  Int      // Сколько генераций начислить
-  credits       Int       @default(3)
-  accounts      Account[]
-  sessions      Session[]
-  generations   Generation[]
-  paymentRequests PaymentRequest[] // <-- ДОБАВЬ ВОТ ЭТУ СТРОКУ
+  id              String           @id @default(cuid())
+  name            String?
+  email           String?          @unique
+  password        String?
+  emailVerified   DateTime?
+  image           String?
+  role            String           @default("USER")
+  credits         Int              @default(3)
+  accounts        Account[]
+  sessions        Session[]
+  generations     Generation[]
+  paymentRequests PaymentRequest[] 
 }
 model Account {
   id                String  @id @default(cuid())
@@ -71,7 +69,7 @@ model PaymentRequest {
   id           String   @id @default(cuid())
   userId       String
   amount       Int      
-  creditsToAdd Int      // <-- Убедись, что эта строка есть!
+  creditsToAdd Int      // <-- Это поле должно быть здесь!
   status       String   @default("PENDING") 
   createdAt    DateTime @default(now())
   user         User     @relation(fields: [userId], references: [id])
