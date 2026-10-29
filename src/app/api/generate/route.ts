@@ -1,13 +1,12 @@
 import { NextResponse } from 'next/server';
 import OpenAI from 'openai';
-import { PrismaClient } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
-
-const prisma = new PrismaClient();
+import { prisma } from "@/lib/prisma"; // <-- Добавляем наш новый импорт
 
 async function getAccessToken() {
+  // ...
   const response = await fetch('https://ngw.devices.sberbank.ru:9443/api/v2/oauth', {
     method: 'POST',
     headers: {
