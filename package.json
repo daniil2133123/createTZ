@@ -4,8 +4,13 @@
   "private": true,
     "scripts": {
     "dev": "next dev",
+<<<<<<< HEAD
     "build": "prisma generate && next build",
     "start": "node scripts/migrate.js && next start",
+=======
+    "build": "prisma generate && node scripts/migrate.js && next build",
+    "start": "next start",
+>>>>>>> 05e5d7d2f8d49a45a2233ed773c2ab36e7718cca
     "lint": "next lint"
   },
   "dependencies": {

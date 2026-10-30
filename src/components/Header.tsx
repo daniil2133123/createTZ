@@ -33,7 +33,7 @@ export function Header() {
         </div>
       </div>
 
-            <nav className="flex items-center gap-3 md:gap-6 text-sm font-medium">
+          <nav className="flex items-center gap-3 md:gap-6 text-sm font-medium">
         {/* Кнопка админки (только для админа) */}
         {role === "ADMIN" && (
           <Link href="/admin/payments" className="text-red-400 hover:text-red-300 transition-colors hidden md:block">
