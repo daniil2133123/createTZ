@@ -11,9 +11,16 @@ export default function Login() {
 
   const handleSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
-  const res = await signIn("credentials", { email, password, redirect: false });
-  if (res?.error) alert("Неверный email или пароль");
-  else router.push("/dashboard");
+  try {
+    const res = await signIn("credentials", { email, password, redirect: false });
+    if (res?.error) {
+      alert(`Ошибка входа: ${res.error}`); // <-- Покажет настоящую причину
+    } else {
+      router.push("/dashboard");
+    }
+  } catch (err: any) {
+    alert(`Ошибка сети: ${err.message}`);
+  }
 };
 
   return (
