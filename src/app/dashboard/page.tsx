@@ -1,12 +1,11 @@
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 
-const prisma = new PrismaClient();
-
+export const dynamic = "force-dynamic";
 export default async function Dashboard() {
   const session = await getServerSession(authOptions);
   if (!session || !session.user?.email) redirect("/login");
