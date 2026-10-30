@@ -16,10 +16,12 @@ export default function Register() {
       headers: { "Content-Type": "application/json" }
     });
     
+    const data = await res.json();
+
     if (res.ok) {
       router.push("/login");
     } else {
-      alert("Ошибка регистрации (возможно, email уже занят)");
+      alert(`Ошибка: ${data.error}`); // Теперь мы увидим реальную причину
     }
   };
 
