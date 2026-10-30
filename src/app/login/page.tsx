@@ -10,11 +10,11 @@ export default function Login() {
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const res = await signIn("credentials", { email, password, redirect: false });
-    if (res?.error) alert("Неверный email или пароль");
-    else router.push("/");
-  };
+  e.preventDefault();
+  const res = await signIn("credentials", { email, password, redirect: false });
+  if (res?.error) alert("Неверный email или пароль");
+  else router.push("/dashboard");
+};
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#050505] p-4">
