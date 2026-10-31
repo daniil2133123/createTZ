@@ -1,31 +1,28 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { prisma } from "@/lib/prisma";
 
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user?.email) {
-      return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
-    }
-
-    const admin = await prisma.user.findUnique({ where: { email: session.user.email } });
-    if (admin?.role !== "ADMIN") {
-      return NextResponse.json({ error: "Доступ запрещен" }, { status: 403 });
-    }
-
+    // Ищем все заявки, у которых статус PENDING (ожидают)
     const requests = await prisma.paymentRequest.findMany({
-      where: { status: "PENDING" },
-      include: { user: { select: { email: true } } },
-      orderBy: { createdAt: "desc" }
+      where: { 
+        status: "PENDING" 
+      },
+      include: { 
+        user: { 
+          select: { email: true } // Подтягиваем email юзера, чтобы показать в админке
+        } 
+      },
+      orderBy: { 
+        createdAt: "desc" // Сначала самые новые
+      }
     });
 
+    // Отдаем список админке
     return NextResponse.json(requests);
-  } catch (error) {
-    console.error("Ошибка получения заявок:", error);
+
+  } catch (error: any) {
+    console.error("❌ ОШИБКА ПРИ ЗАГРУЗКЕ ЗАЯВОК:", error);
     return NextResponse.json({ error: "Ошибка сервера" }, { status: 500 });
   }
 }
