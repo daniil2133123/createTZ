@@ -1,0 +1,15 @@
+meta:
+  environment: nodejs
+  toolchain:
+    name: npm
+    version: 20
+build:
+  additional:
+    - npm ci
+    - npx prisma generate
+    - npx prisma db push
+  command: npm run build
+run:
+  command: npm start
+  port: 3000
+  
