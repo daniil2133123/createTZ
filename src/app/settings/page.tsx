@@ -95,9 +95,9 @@ export default function Settings() {
           <div>
             <h2 className="text-sm font-semibold text-red-500 mb-4 uppercase tracking-wider">Опасная зона</h2>
             <button 
-              onClick={() => signOut({ callbackUrl: "/login" })} 
+              onClick={() => signOut({ callbackUrl: `${window.location.origin}/login` })} 
               className="w-full bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white border border-red-500/20 font-bold py-4 rounded-xl transition-all duration-300 shadow-[0_0_15px_rgba(239,68,68,0.1)] hover:shadow-[0_0_20px_rgba(239,68,68,0.4)] flex justify-center items-center gap-2"
-            >
+             >
               Выйти из аккаунта
             </button>
           </div>
