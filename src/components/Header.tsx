@@ -1,4 +1,4 @@
-ты"use client";
+"use client";
 import Link from "next/link";
 import { ThemeToggle } from "./ThemeToggle";
 import { useSession } from "next-auth/react";
@@ -33,7 +33,7 @@ export function Header() {
           <span className="hidden sm:block">AI PM</span>
         </Link>
 
-        {/* ПЛАШКА БАЛАНСА - Теперь она всегда на месте */}
+        {/* ПЛАШКА БАЛАНСА */}
         <div className="flex items-center">
           <span className="flex items-center gap-1 px-2 py-1 md:px-3 md:py-1.5 bg-gray-100 dark:bg-white/5 rounded-full border border-gray-200 dark:border-white/10 text-gray-700 dark:text-gray-400 text-xs md:text-sm transition-colors whitespace-nowrap">
             👑 <span className="font-medium">{role === "ADMIN" ? "∞" : (credits !== null ? credits : "...")}</span>
@@ -65,4 +65,4 @@ export function Header() {
       </nav>
     </header>
   );
-} 
+}
