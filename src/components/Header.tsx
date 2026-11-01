@@ -22,13 +22,10 @@ export function Header() {
 
   return (
     <header className="w-full flex justify-between items-center px-8 py-5 border-b border-gray-200 dark:border-white/5 bg-white/80 dark:bg-black/40 backdrop-blur-md sticky top-0 z-50 transition-colors">
-      <div className="flex items-center gap-6">
-        <Link href="/" className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white flex items-center gap-2 transition-colors">
-          <span className="w-6 h-6 rounded-full bg-orange-500 block shadow-[0_0_15px_rgba(234,88,12,0.6)]"></span> AI PM
-        </Link>
-        <div className="hidden md:flex items-center gap-4 text-sm">
-          <span className="flex items-center gap-1.5 px-3 py-1 bg-gray-100 dark:bg-white/5 rounded-full border border-gray-200 dark:border-white/10 text-gray-700 dark:text-gray-400 transition-colors">
-            👑 {role === "ADMIN" ? "Безлимит" : `${credits !== null ? credits : "..."} ген.`}
+     {/* Плашка баланса - теперь видна и на мобильных */}
+        <div className="flex items-center">
+          <span className="flex items-center gap-1 md:gap-1.5 px-2 py-1 md:px-3 md:py-1.5 bg-gray-100 dark:bg-white/5 rounded-full border border-gray-200 dark:border-white/10 text-gray-700 dark:text-gray-400 text-xs md:text-sm transition-colors">
+            👑 <span className="font-medium">{role === "ADMIN" ? "Безлимит" : `${credits !== null ? credits : "..."} ген.`}</span>
           </span>
         </div>
       </div>
