@@ -24,42 +24,43 @@ export function Header() {
   }, [session]);
 
   return (
-    <header className="w-full flex justify-between items-center px-2 md:px-8 py-3 md:py-4 border-b border-gray-200 dark:border-white/5 bg-white/80 dark:bg-black/40 backdrop-blur-md sticky top-0 z-50 transition-colors">
+    <header className="w-full flex justify-between items-center px-4 md:px-8 py-3 border-b border-gray-200 dark:border-white/5 bg-white/80 dark:bg-black/40 backdrop-blur-md sticky top-0 z-50 transition-colors">
       
       {/* ЛЕВАЯ ЧАСТЬ: Логотип и Баланс */}
-      <div className="flex items-center gap-2 md:gap-6">
-        <Link href="/" className="text-lg md:text-2xl font-bold tracking-tight text-gray-900 dark:text-white flex items-center gap-1.5 transition-colors">
-          <span className="w-4 h-4 md:w-6 md:h-6 rounded-full bg-orange-500 block shadow-[0_0_15px_rgba(234,88,12,0.6)]"></span> 
-          <span className="hidden sm:block">AI PM</span>
+      <div className="flex items-center gap-3 md:gap-6">
+        <Link href="/" className="text-xl md:text-2xl font-bold tracking-tight text-gray-900 dark:text-white flex items-center gap-2 transition-colors">
+          <span className="w-5 h-5 md:w-6 md:h-6 rounded-full bg-orange-500 block shadow-[0_0_15px_rgba(234,88,12,0.6)]"></span> 
+          <span>AI PM</span> {/* Вернул текст на мобильные */}
         </Link>
 
-        {/* ПЛАШКА БАЛАНСА */}
+        {/* ПЛАШКА БАЛАНСА - сделал её оранжевой в тон сайту */}
         <div className="flex items-center">
-          <span className="flex items-center gap-1 px-2 py-1 md:px-3 md:py-1.5 bg-gray-100 dark:bg-white/5 rounded-full border border-gray-200 dark:border-white/10 text-gray-700 dark:text-gray-400 text-xs md:text-sm transition-colors whitespace-nowrap">
-            👑 <span className="font-medium">{role === "ADMIN" ? "∞" : (credits !== null ? credits : "...")}</span>
+          <span className="flex items-center gap-1.5 px-2.5 py-1 md:px-3 md:py-1.5 bg-orange-500/10 text-orange-500 dark:text-orange-400 rounded-full border border-orange-500/20 text-xs md:text-sm font-semibold transition-colors whitespace-nowrap">
+            <span>👑</span> 
+            <span>{role === "ADMIN" ? "∞" : (credits !== null ? credits : "...")}</span>
           </span>
         </div>
       </div>
 
       {/* ПРАВАЯ ЧАСТЬ: Навигация */}
-      <nav className="flex items-center gap-1.5 md:gap-6 text-sm font-medium">
+      <nav className="flex items-center gap-2 md:gap-5">
         
         {/* Иконки для мобильных */}
-        <Link href="/dashboard" className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white md:hidden text-base p-1" title="Мои ТЗ">📄</Link>
-        <Link href="/settings" className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white md:hidden text-base p-1" title="Настройки">⚙️</Link>
+        <div className="flex items-center gap-1 md:hidden">
+          <Link href="/dashboard" className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-lg p-1.5" title="Мои ТЗ">📄</Link>
+          <Link href="/settings" className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-lg p-1.5" title="Настройки">⚙️</Link>
+        </div>
 
         {/* Ссылки для ПК */}
-        <Link href="/settings" className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors hidden md:block">Настройки</Link>
-        <Link href="/dashboard" className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors hidden md:block">Мои ТЗ</Link>
+        <Link href="/settings" className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors hidden md:block text-sm font-medium">Настройки</Link>
+        <Link href="/dashboard" className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors hidden md:block text-sm font-medium">Мои ТЗ</Link>
         {role === "ADMIN" && (
-          <Link href="/admin/payments" className="text-red-400 hover:text-red-300 transition-colors hidden md:block">Админка</Link>
+          <Link href="/admin/payments" className="text-red-400 hover:text-red-300 transition-colors hidden md:block text-sm font-medium">Админка</Link>
         )}
 
-        <div className="scale-75 md:scale-100 origin-right">
-          <ThemeToggle />
-        </div>
+        <ThemeToggle />
         
-        <Link href="/pricing" className="bg-orange-600 hover:bg-orange-500 text-white px-2 py-1.5 md:px-5 md:py-2 rounded-lg transition-all font-semibold shadow-[0_0_15px_rgba(234,88,12,0.4)] text-xs md:text-base whitespace-nowrap">
+        <Link href="/pricing" className="bg-orange-600 hover:bg-orange-500 text-white px-3 py-1.5 md:px-5 md:py-2 rounded-lg transition-all font-semibold shadow-[0_0_15px_rgba(234,88,12,0.4)] text-xs md:text-sm whitespace-nowrap ml-1">
           Тарифы
         </Link>
       </nav>
