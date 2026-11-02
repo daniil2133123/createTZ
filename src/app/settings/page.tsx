@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
-// Переименовали иконку Settings в SettingsIcon
 import { Settings as SettingsIcon, LogOut, ShieldAlert } from "lucide-react"; 
 
 export default function Settings() {
@@ -30,7 +29,6 @@ export default function Settings() {
       
       <div className="mb-10 border-b border-white/10 pb-6">
         <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-          {/* Используем новое имя иконки здесь */}
           <SettingsIcon className="text-emerald-500 w-8 h-8" /> 
           Настройки профиля
         </h1>
