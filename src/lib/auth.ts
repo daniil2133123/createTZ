@@ -1,7 +1,7 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/prisma"; // Используем наш глобальный prisma
 import bcrypt from "bcryptjs";
 
 export const authOptions: NextAuthOptions = {
@@ -27,5 +27,9 @@ export const authOptions: NextAuthOptions = {
     })
   ],
   session: { strategy: "jwt" },
-  secret: "gdvyyqwdh23kgbv4fggf",
+  
+  // ЭТИ ДВЕ СТРОЧКИ ИСПРАВЛЯЮТ СБРОС СЕССИИ
+  secret: process.env.NEXTAUTH_SECRET || "my_super_secret_key_12345",
+  // @ts-ignore
+  trustHost: true, 
 };
