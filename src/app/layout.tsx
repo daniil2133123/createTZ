@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google"; // Добавили JetBrains_Mono
 import "./globals.css";
 import { Providers } from "./providers";
+import { Header } from "@/components/Header";
+import { NeuralBackground } from "@/components/NeuralBackground";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" }); // Настраиваем моношрифт
 
 export const metadata: Metadata = {
-  title: "ИИ-Генератор ТЗ",
-  description: "Создайте идеальное ТЗ за 2 минуты",
+  title: "AI Project Architect",
+  description: "Генерация ТЗ на уровне Senior",
 };
 
 export default function RootLayout({
@@ -17,9 +20,30 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru" suppressHydrationWarning>
-      {/* Добавили цвета сюда, чтобы фон менялся на всех страницах */}
-      <body className={`${inter.className} bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-200`}>
-        <Providers>{children}</Providers>
+      {/* Добавляем обе переменные в body */}
+      <body className={`${inter.variable} ${jetbrains.variable} font-sans bg-[#09090b] text-zinc-300 antialiased relative min-h-screen flex flex-col`}>
+        
+        <NeuralBackground />
+        
+        <Providers>
+          <div className="relative z-10 flex flex-col flex-1">
+            <Header />
+            <div className="flex-1">{children}</div>
+            
+            <footer className="w-full bg-[#121214] border-t border-white/5 px-4 py-1.5 flex justify-between items-center text-[10px] text-zinc-500 font-mono select-none">
+              <div className="flex items-center gap-4">
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  SYSTEM ONLINE
+                </span>
+                <span className="hidden sm:block">AI_MODEL: GIGACHAT_MAX</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <span>NODE: PRODUCTION</span>
+              </div>
+            </footer>
+          </div>
+        </Providers>
       </body>
     </html>
   );
