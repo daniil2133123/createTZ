@@ -11,15 +11,17 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     const res = await signIn("credentials", { email, password, redirect: false });
+    
     if (res?.error) {
       alert("ОШИБКА ДОСТУПА: Неверный email или пароль");
       setLoading(false);
     } else {
       router.push("/");
+      router.refresh(); // <--- ВОТ ЭТА СТРОЧКА ЗАСТАВИТ NEXT.JS ОБНОВИТЬ СЕССИЮ И СНЯТЬ ЗАВИСАНИЕ
     }
   };
 

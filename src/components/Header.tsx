@@ -3,11 +3,13 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { Crown, Terminal, FileText, Settings, ShieldAlert } from "lucide-react";
+import { usePathname } from "next/navigation"; // <--- ДОБАВИЛИ ИМПОРТ
 
 export function Header() {
   const { data: session } = useSession();
   const [credits, setCredits] = useState<number | null>(null);
   const [role, setRole] = useState<string>("USER");
+  const pathname = usePathname(); // <--- ПОЛУЧАЕМ ТЕКУЩИЙ ПУТЬ
 
   useEffect(() => {
     if (session?.user) {
@@ -16,6 +18,11 @@ export function Header() {
       }).catch(err => console.error(err));
     }
   }, [session]);
+
+  // Если мы на странице входа или регистрации - НЕ ПОКАЗЫВАЕМ ШАПКУ
+  if (pathname === "/login" || pathname === "/register") {
+    return null;
+  }
 
   return (
     <header className="w-full flex justify-between items-center px-3 md:px-8 py-3 border-b border-white/10 bg-[#09090b]/80 backdrop-blur-md sticky top-0 z-50">
@@ -26,7 +33,6 @@ export function Header() {
           <span className="hidden sm:block">AI PM</span>
         </Link>
 
-        {/* Плашка баланса - теперь видна на телефоне */}
         <div className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-xs font-medium text-emerald-400">
           <Crown size={12} />
           <span>{role === "ADMIN" ? "∞" : `${credits !== null ? credits : "..."}`}</span>
@@ -34,7 +40,6 @@ export function Header() {
       </div>
 
       <nav className="flex items-center gap-2 md:gap-6 text-sm font-medium">
-        {/* Иконки для мобильных */}
         <div className="flex items-center gap-1 md:hidden">
           <Link href="/dashboard" className="text-zinc-400 hover:text-white p-1.5" title="История">
             <FileText size={20} />
@@ -49,7 +54,6 @@ export function Header() {
           )}
         </div>
 
-        {/* Текст для ПК */}
         <Link href="/dashboard" className="text-zinc-400 hover:text-white transition-colors hidden md:block">История</Link>
         <Link href="/settings" className="text-zinc-400 hover:text-white transition-colors hidden md:block">Настройки</Link>
         {role === "ADMIN" && <Link href="/admin/payments" className="text-red-400 hover:text-red-300 transition-colors hidden md:block">Админка</Link>}
