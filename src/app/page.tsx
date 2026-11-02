@@ -85,7 +85,7 @@ export default function Home() {
         </div>
 
         {/* Split Screen */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[calc(100vh-200px)] min-h-[580px]">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:h-[calc(100vh-200px)] lg:min-h-[600px]">
           
           {/* ЛЕВАЯ ПАНЕЛЬ (Форма) */}
           <div className="relative bg-[#0c0c0e] border border-white/10 rounded-2xl flex flex-col overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)]">
@@ -100,7 +100,7 @@ export default function Home() {
               </div>
             </div>
             
-            <div className="p-5 md:p-6 flex-1 flex flex-col overflow-y-auto custom-scrollbar">
+            <div className="p-5 md:p-6 flex-1 flex flex-col lg:overflow-y-auto custom-scrollbar">
               <form onSubmit={handleSubmit} className="h-full flex flex-col">
                 
                 <div className="space-y-4 flex-1">
