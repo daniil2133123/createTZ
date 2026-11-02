@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import ReactMarkdown from "react-markdown";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { Terminal, Loader2, Play, Maximize2, Minimize2, Cpu, Settings2, Activity, Sparkles, ChevronRight, CheckCircle2 } from "lucide-react";
+import { Terminal, Loader2, Play, Maximize2, Minimize2, Cpu, Settings2, Activity, Sparkles, ChevronRight, CheckCircle2, FastForward } from "lucide-react";
 
 export default function Home() {
   const [loading, setLoading] = useState(false);
@@ -57,6 +57,9 @@ export default function Home() {
   };
 
   const handleTerminalClick = () => {
+    // На мобильных (ширина < 1024) модалка не открывается при клике
+    if (window.innerWidth < 1024) return;
+    
     if (isTyping) { setSkipAnimation(true); return; }
     const selection = window.getSelection()?.toString();
     if (selection) { window.getSelection()?.removeAllRanges(); return; }
@@ -105,37 +108,37 @@ export default function Home() {
                 
                 <div className="space-y-4 flex-1">
                   <div>
-                    <label className="block text-[11px] font-bold text-zinc-500 mb-1.5 uppercase tracking-wider">01. Сфера бизнеса</label>
+                    <label className="block text-[11px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">01. Сфера бизнеса</label>
                     <input 
-                      placeholder="SaaS, E-commerce, Fintech..." 
-                      className="w-full p-3 rounded-lg text-sm bg-[#050505] border border-white/5 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 outline-none transition-all placeholder:text-zinc-700 text-zinc-200" 
+                      placeholder="Например: SaaS, E-commerce..." 
+                      className="w-full p-3.5 rounded-lg text-sm bg-[#121214] border border-white/10 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 outline-none transition-all text-white placeholder:text-zinc-600" 
                       onChange={(e) => setFormData({...formData, niche: e.target.value})} required 
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-zinc-500 mb-1.5 uppercase tracking-wider">02. Главная цель</label>
+                    <label className="block text-[11px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">02. Главная цель</label>
                     <input 
-                      placeholder="Увеличение конверсии..." 
-                      className="w-full p-3 rounded-lg text-sm bg-[#050505] border border-white/5 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 outline-none transition-all placeholder:text-zinc-700 text-zinc-200" 
+                      placeholder="Например: Увеличение конверсии..." 
+                      className="w-full p-3.5 rounded-lg text-sm bg-[#121214] border border-white/10 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 outline-none transition-all text-white placeholder:text-zinc-600" 
                       onChange={(e) => setFormData({...formData, goal: e.target.value})} required 
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-zinc-500 mb-1.5 uppercase tracking-wider">03. Целевая аудитория</label>
+                    <label className="block text-[11px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">03. Целевая аудитория</label>
                     <input 
-                      placeholder="B2B, Enterprise..." 
-                      className="w-full p-3 rounded-lg text-sm bg-[#050505] border border-white/5 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 outline-none transition-all placeholder:text-zinc-700 text-zinc-200" 
+                      placeholder="Например: B2B, Enterprise..." 
+                      className="w-full p-3.5 rounded-lg text-sm bg-[#121214] border border-white/10 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 outline-none transition-all text-white placeholder:text-zinc-600" 
                       onChange={(e) => setFormData({...formData, audience: e.target.value})} required 
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-zinc-500 mb-1.5 uppercase tracking-wider">04. Особые требования <span className="text-zinc-600 font-normal lowercase">(опционально)</span></label>
+                    <label className="block text-[11px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">04. Особые требования <span className="text-zinc-600 font-normal lowercase">(опционально)</span></label>
                     <textarea 
-                      placeholder="Интеграции, стек..." 
-                      className="w-full h-20 p-3 rounded-lg text-sm bg-[#050505] border border-white/5 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 outline-none transition-all placeholder:text-zinc-700 text-zinc-200 resize-none" 
+                      placeholder="Например: Интеграция с 1С..." 
+                      className="w-full h-24 p-3.5 rounded-lg text-sm bg-[#121214] border border-white/10 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 outline-none transition-all text-white placeholder:text-zinc-600 resize-none" 
                       onChange={(e) => setFormData({...formData, specialRequests: e.target.value})} 
                     />
                   </div>
@@ -145,7 +148,7 @@ export default function Home() {
                   <button 
                     type="submit" 
                     disabled={loading || isTyping} 
-                    className="w-full relative group overflow-hidden rounded-lg bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-semibold py-3 transition-all disabled:opacity-50 flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.2)]"
+                    className="w-full relative group overflow-hidden rounded-lg bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-semibold py-3.5 transition-all disabled:opacity-50 flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.2)]"
                   >
                     <div className="absolute inset-0 -translate-x-full group-hover:animate-[shimmer_1.5s_infinite] bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
                     {loading ? <><Loader2 className="animate-spin" size={18} /> Генерация...</> : <><Play size={18} /> Сгенерировать ТЗ</>}
@@ -159,7 +162,7 @@ export default function Home() {
           <div 
             onClick={handleTerminalClick}
             className={`relative bg-[#050505] border border-white/10 rounded-2xl flex flex-col overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)] transition-all duration-300 
-            ${displayedText && !isTyping ? 'cursor-pointer hover:ring-2 hover:ring-emerald-500/50' : ''}`}
+            ${displayedText && !isTyping ? 'md:cursor-pointer md:hover:ring-2 md:hover:ring-emerald-500/50' : ''}`}
           >
             <div className="bg-[#121214] px-6 py-3.5 border-b border-white/5 flex items-center justify-between z-10">
               <div className="flex items-center gap-2">
@@ -167,12 +170,21 @@ export default function Home() {
                 <span className="text-sm font-semibold text-zinc-200">Результат</span>
               </div>
               <div className="flex items-center gap-2">
-                {isTyping && <span className="text-[10px] text-emerald-500 font-mono animate-pulse tracking-wider">WRITING...</span>}
+                {/* Кнопка пропуска генерации - теперь большая и заметная на мобилке */}
+                {isTyping && (
+                  <button 
+                    onClick={() => setSkipAnimation(true)}
+                    className="text-xs flex items-center gap-1.5 bg-emerald-500/20 text-emerald-400 px-3 py-1.5 rounded-lg border border-emerald-500/30 hover:bg-emerald-500/30 transition-all"
+                  >
+                    <FastForward size={14} /> Пропустить
+                  </button>
+                )}
+                {isTyping && <span className="text-[10px] text-emerald-500 font-mono animate-pulse tracking-wider hidden sm:block">WRITING...</span>}
                 {displayedText && !isTyping && <span className="text-[10px] text-emerald-500 font-mono bg-emerald-500/10 px-2 py-0.5 rounded">DONE</span>}
               </div>
             </div>
             
-            <div ref={terminalRef} className="flex-1 p-5 md:p-6 overflow-y-auto font-mono text-[13px] leading-relaxed text-zinc-300 scroll-smooth relative custom-scrollbar">
+            <div ref={terminalRef} className="flex-1 p-5 md:p-6 lg:overflow-y-auto font-mono text-[13px] leading-relaxed text-zinc-300 scroll-smooth relative custom-scrollbar min-h-[300px]">
               
               {!displayedText && !loading && (
                 <div className="h-full flex flex-col font-mono text-xs space-y-1.5 text-zinc-500 select-none">
@@ -211,8 +223,9 @@ export default function Home() {
               <span className={isTyping ? "text-emerald-400" : ""}>{isTyping ? "STREAMING" : "IDLE"}</span>
             </div>
             
+            {/* Подсказка на весь экран - ТОЛЬКО ДЛЯ ПК (hidden lg:flex) */}
             {displayedText && !isTyping && (
-              <div className="absolute inset-0 bg-black/60 backdrop-blur-sm opacity-0 hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-20">
+              <div className="hidden lg:flex absolute inset-0 bg-black/60 backdrop-blur-sm opacity-0 hover:opacity-100 transition-opacity duration-300 items-center justify-center z-20">
                 <div className="bg-[#121214] border border-emerald-500/30 text-emerald-400 px-6 py-3 rounded-lg flex items-center gap-2 shadow-lg text-sm font-medium">
                   <Maximize2 size={18} /> Открыть на весь экран
                 </div>
@@ -223,9 +236,9 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Модалка */}
+      {/* Модалка - ТОЛЬКО ДЛЯ ПК (скрыта на мобилке) */}
       {isExpanded && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 md:p-10 animate-in fade-in duration-300">
+        <div className="hidden lg:flex fixed inset-0 z-[100] items-center justify-center bg-black/80 backdrop-blur-md p-4 md:p-10 animate-in fade-in duration-300">
           <div className="bg-[#09090b] border border-emerald-500/30 w-full max-w-5xl h-full rounded-2xl flex flex-col overflow-hidden shadow-2xl relative">
             <div className="bg-[#121214] px-6 py-4 border-b border-white/10 flex justify-between items-center">
               <div className="flex items-center gap-3">
