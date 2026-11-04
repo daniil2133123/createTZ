@@ -43,12 +43,16 @@ export default function Home() {
         recognitionRef.current.interimResults = true;
         recognitionRef.current.lang = 'ru-RU';
 
-        recognitionRef.current.onresult = (event: any) => {
-          let currentTranscript = "";
+                recognitionRef.current.onresult = (event: any) => {
+          let finalTranscript = "";
           for (let i = event.resultIndex; i < event.results.length; i++) {
-            currentTranscript += event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalTranscript += event.results[i][0].transcript + " ";
+            }
           }
-          setFreeText((prev) => prev + " " + currentTranscript);
+          if (finalTranscript) {
+            setFreeText((prev) => prev + finalTranscript);
+          }
         };
 
         recognitionRef.current.onerror = (event: any) => {
