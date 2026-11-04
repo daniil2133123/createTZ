@@ -39,12 +39,12 @@ export const authOptions: NextAuthOptions = {
       allowDangerousEmailAccountLinking: true,
       issuer: "https://github.com/login/oauth", // ЛЕЧИМ БАГ GITHUB (RFC 9207)
     }),
-    YandexProvider({
+        YandexProvider({
       clientId: process.env.YANDEX_CLIENT_ID || "",
       clientSecret: process.env.YANDEX_CLIENT_SECRET || "",
-      allowDangerousEmailAccountLinking: true,
+      allowDangerousEmailAccountLinking: true, // <--- ВОТ ОНА
       authorization: {
-        params: { scope: "login:email login:info" } // ЛЕЧИМ invalid_scope
+        params: { scope: "login:email login:info" }
       }
     }),
   ],
