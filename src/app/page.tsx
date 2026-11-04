@@ -19,10 +19,10 @@ export default function Home() {
   const terminalRef = useRef<HTMLDivElement>(null);
   const expandedTerminalRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+   useEffect(() => {
     if (status === "unauthenticated") router.push("/login");
   }, [status, router]);
-
+  
   useEffect(() => {
     if (!result) { setDisplayedText(""); return; }
     if (skipAnimation) { setDisplayedText(result); setIsTyping(false); return; }

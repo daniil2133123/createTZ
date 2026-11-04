@@ -1,5 +1,9 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import YandexProvider from "next-auth/providers/yandex";
+import VkProvider from "next-auth/providers/vk";
+import GoogleProvider from "next-auth/providers/google";
+import GithubProvider from "next-auth/providers/github";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
@@ -24,41 +28,34 @@ export const authOptions: NextAuthOptions = {
 
         return user;
       }
-    })
+    }),
+    // Провайдеры для РФ (по желанию)
+    YandexProvider({
+      clientId: process.env.YANDEX_CLIENT_ID || "",
+      clientSecret: process.env.YANDEX_CLIENT_SECRET || "",
+    }),
+    VkProvider({
+      clientId: process.env.VK_CLIENT_ID || "",
+      clientSecret: process.env.VK_CLIENT_SECRET || "",
+    }),
+    // Универсальные провайдеры
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID || "",
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+    }),
+    GithubProvider({
+      clientId: process.env.GITHUB_CLIENT_ID || "",
+      clientSecret: process.env.GITHUB_CLIENT_SECRET || "",
+    }),
   ],
   session: { strategy: "jwt" },
   secret: process.env.NEXTAUTH_SECRET || "my_super_secret_key_12345",
-  
   // @ts-ignore
   trustHost: true,
   useSecureCookies: process.env.NODE_ENV === "production",
-  
   cookies: {
-    sessionToken: {
-      name: `next-auth.session-token`,
-      options: {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        secure: process.env.NODE_ENV === "production",
-      },
-    },
-    callbackUrl: {
-      name: `next-auth.callback-url`,
-      options: {
-        sameSite: "lax",
-        path: "/",
-        secure: process.env.NODE_ENV === "production",
-      },
-    },
-    csrfToken: {
-      name: `next-auth.csrf-token`,
-      options: {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        secure: process.env.NODE_ENV === "production",
-      },
-    },
+    sessionToken: { name: `next-auth.session-token`, options: { httpOnly: true, sameSite: "lax", path: "/", secure: process.env.NODE_ENV === "production" } },
+    callbackUrl: { name: `next-auth.callback-url`, options: { sameSite: "lax", path: "/", secure: process.env.NODE_ENV === "production" } },
+    csrfToken: { name: `next-auth.csrf-token`, options: { httpOnly: true, sameSite: "lax", path: "/", secure: process.env.NODE_ENV === "production" } },
   },
 };
