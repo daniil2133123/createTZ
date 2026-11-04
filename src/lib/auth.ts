@@ -1,7 +1,5 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import YandexProvider from "next-auth/providers/yandex";
-import VkProvider from "next-auth/providers/vk";
 import GoogleProvider from "next-auth/providers/google";
 import GithubProvider from "next-auth/providers/github";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
@@ -29,30 +27,26 @@ export const authOptions: NextAuthOptions = {
         return user;
       }
     }),
-    // Провайдеры для РФ (по желанию)
-    YandexProvider({
-      clientId: process.env.YANDEX_CLIENT_ID || "",
-      clientSecret: process.env.YANDEX_CLIENT_SECRET || "",
-      allowDangerousEmailAccountLinking: true, // <-- Добавь сюда
-      authorization: {
-        params: { scope: "login:email login:info" }
-      }
-    }),
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID || "",
       clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
-      allowDangerousEmailAccountLinking: true, // <-- И сюда
+      allowDangerousEmailAccountLinking: true, // Разрешаем вход, если email уже есть
     }),
     GithubProvider({
       clientId: process.env.GITHUB_CLIENT_ID || "",
       clientSecret: process.env.GITHUB_CLIENT_SECRET || "",
-      allowDangerousEmailAccountLinking: true, // <-- И сюда
+      allowDangerousEmailAccountLinking: true,
+      issuer: "https://github.com/login/oauth", // <--- ЛЕЧИМ БАГ GITHUB (RFC 9207)
     }),
   ],
   session: { strategy: "jwt" },
   secret: process.env.NEXTAUTH_SECRET || "my_super_secret_key_12345",
   // @ts-ignore
   trustHost: true,
+  pages: {
+    signIn: '/login',
+    error: '/login',
+  },
   useSecureCookies: process.env.NODE_ENV === "production",
   cookies: {
     sessionToken: { name: `next-auth.session-token`, options: { httpOnly: true, sameSite: "lax", path: "/", secure: process.env.NODE_ENV === "production" } },
