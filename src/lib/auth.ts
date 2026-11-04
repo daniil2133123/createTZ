@@ -30,13 +30,12 @@ export const authOptions: NextAuthOptions = {
       }
     }),
     // Провайдеры для РФ (по желанию)
-    YandexProvider({
+       YandexProvider({
       clientId: process.env.YANDEX_CLIENT_ID || "",
       clientSecret: process.env.YANDEX_CLIENT_SECRET || "",
-    }),
-    VkProvider({
-      clientId: process.env.VK_CLIENT_ID || "",
-      clientSecret: process.env.VK_CLIENT_SECRET || "",
+      authorization: {
+        params: { scope: "login:email login:info" }
+      }
     }),
     // Универсальные провайдеры
     GoogleProvider({
