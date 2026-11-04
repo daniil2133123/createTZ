@@ -30,18 +30,23 @@ export const authOptions: NextAuthOptions = {
       }
     }),
     // Провайдеры для РФ (по желанию)
-          YandexProvider({
+    YandexProvider({
       clientId: process.env.YANDEX_CLIENT_ID || "",
       clientSecret: process.env.YANDEX_CLIENT_SECRET || "",
+      allowDangerousEmailAccountLinking: true, // <-- Добавь сюда
+      authorization: {
+        params: { scope: "login:email login:info" }
+      }
     }),
-    // Универсальные провайдеры
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID || "",
       clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+      allowDangerousEmailAccountLinking: true, // <-- И сюда
     }),
     GithubProvider({
       clientId: process.env.GITHUB_CLIENT_ID || "",
       clientSecret: process.env.GITHUB_CLIENT_SECRET || "",
+      allowDangerousEmailAccountLinking: true, // <-- И сюда
     }),
   ],
   session: { strategy: "jwt" },
