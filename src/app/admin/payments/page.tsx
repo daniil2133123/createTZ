@@ -2,22 +2,29 @@
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { ShieldCheck, CheckCircle2, Loader2, Inbox, CreditCard } from "lucide-react";
+import { ShieldCheck, CheckCircle2, Loader2, Inbox, CreditCard, Users, FileText, Banknote } from "lucide-react";
 
 export default function AdminPayments() {
   const { status } = useSession();
   const router = useRouter();
   
   const [requests, setRequests] = useState<any[]>([]);
+  const [stats, setStats] = useState({ users: 0, generations: 0, revenue: 0 });
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState<string | null>(null);
 
-  const fetchRequests = async () => {
+  const fetchData = async () => {
     try {
-      const res = await fetch("/api/payment/pending");
-      if (res.ok) {
-        const data = await res.json();
+      const resRequests = await fetch("/api/payment/pending");
+      if (resRequests.ok) {
+        const data = await resRequests.json();
         setRequests(data);
+      }
+
+      const resStats = await fetch("/api/admin/stats");
+      if (resStats.ok) {
+        const statsData = await resStats.json();
+        setStats(statsData);
       }
     } catch (e) {
       console.error(e);
@@ -28,7 +35,7 @@ export default function AdminPayments() {
 
   useEffect(() => {
     if (status === "unauthenticated") router.push("/login");
-    if (status === "authenticated") fetchRequests();
+    if (status === "authenticated") fetchData();
   }, [status, router]);
 
   const handleApprove = async (id: string) => {
@@ -41,6 +48,7 @@ export default function AdminPayments() {
       });
       if (res.ok) {
         setRequests(requests.filter((r) => r.id !== id));
+        fetchData(); // Обновляем статистику
       } else {
         alert("Ошибка при подтверждении");
       }
@@ -60,16 +68,51 @@ export default function AdminPayments() {
   return (
     <div className="w-full max-w-4xl mx-auto px-4 pt-12 pb-20 relative z-10">
       
-      <div className="mb-10 border-b border-white/10 pb-6 flex items-center gap-3">
+      <div className="mb-8 border-b border-white/10 pb-6 flex items-center gap-3">
         <ShieldCheck className="text-emerald-500 w-8 h-8" />
         <div>
           <h1 className="text-3xl font-bold text-white">Админ-панель</h1>
-          <p className="text-zinc-400 text-sm mt-1">Подтверждение ручных платежей по СБП.</p>
+          <p className="text-zinc-400 text-sm mt-1">Управление пользователями и платежами.</p>
         </div>
       </div>
 
+      {/* РЕАЛЬНАЯ СТАТИСТИКА */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
+        <div className="bg-[#121214] border border-white/10 p-6 rounded-2xl flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400">
+            <Users size={24} />
+          </div>
+          <div>
+            <p className="text-xs text-zinc-500 uppercase tracking-wider mb-1">Пользователи</p>
+            <p className="text-2xl font-bold text-white">{stats.users}</p>
+          </div>
+        </div>
+
+        <div className="bg-[#121214] border border-white/10 p-6 rounded-2xl flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+            <FileText size={24} />
+          </div>
+          <div>
+            <p className="text-xs text-zinc-500 uppercase tracking-wider mb-1">Сгенерировано ТЗ</p>
+            <p className="text-2xl font-bold text-emerald-400">{stats.generations}</p>
+          </div>
+        </div>
+
+        <div className="bg-[#121214] border border-white/10 p-6 rounded-2xl flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-yellow-500/10 flex items-center justify-center text-yellow-400">
+            <Banknote size={24} />
+          </div>
+          <div>
+            <p className="text-xs text-zinc-500 uppercase tracking-wider mb-1">Выручка</p>
+            <p className="text-2xl font-bold text-white">{stats.revenue} ₽</p>
+          </div>
+        </div>
+      </div>
+
+      <h2 className="text-lg font-semibold text-white mb-4">Новые заявки на оплату</h2>
+
       {requests.length === 0 ? (
-        <div className="text-center p-16 bg-[#121214] rounded-3xl border border-white/5 shadow-2xl">
+        <div className="text-center p-16 bg-[#121214] rounded-2xl border border-white/5 shadow-2xl">
           <Inbox className="w-16 h-16 text-zinc-600 mx-auto mb-4" />
           <h2 className="text-xl font-bold text-white mb-2">Нет новых заявок</h2>
           <p className="text-zinc-500 text-sm">Все платежи обработаны. Ожидайте поступления новых.</p>
@@ -107,4 +150,4 @@ export default function AdminPayments() {
       )}
     </div>
   );
-} 
+}
