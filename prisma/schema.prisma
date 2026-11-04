@@ -7,17 +7,18 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 model User {
-  id              String           @id @default(cuid())
-  name            String?
-  email           String?          @unique
-  password        String?
-  emailVerified   DateTime?
-  image           String?
-  role            String           @default("USER")
-  credits         Int              @default(3)
-  accounts        Account[]
-  sessions        Session[]
-  generations     Generation[]
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  password      String?
+  emailVerified DateTime?
+  image         String?
+  role          String    @default("USER")
+  credits       Int       @default(3)
+  // registrationIp String?  <-- ЭТОЙ СТРОКИ НЕ ДОЛЖНО БЫТЬ
+  accounts      Account[]
+  sessions      Session[]
+  generations   Generation[]
   paymentRequests PaymentRequest[]
 }
 
