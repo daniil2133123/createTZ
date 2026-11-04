@@ -271,14 +271,6 @@ export default function Home() {
               <span className="flex items-center gap-1.5"><Cpu size={12} /> GIGACHAT_MAX</span>
               <span className={isTyping ? "text-emerald-400" : ""}>{isTyping ? "STREAMING" : "IDLE"}</span>
             </div>
-            
-            {displayedText && !isTyping && (
-              <div className="hidden lg:flex absolute inset-0 bg-black/60 backdrop-blur-sm opacity-0 hover:opacity-100 transition-opacity duration-300 items-center justify-center z-20">
-                <div className="bg-[#121214] border border-emerald-500/30 text-emerald-400 px-6 py-3 rounded-lg flex items-center gap-2 shadow-lg text-sm font-medium">
-                  <Maximize2 size={18} /> Открыть на весь экран
-                </div>
-              </div>
-            )}
           </div>
 
         </div>
