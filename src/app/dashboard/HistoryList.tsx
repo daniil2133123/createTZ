@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import { ChevronRight, Copy, Check, Download, Printer, Share2, Trash2, Pin } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { ChevronRight, Copy, Check, Download, Printer, Share2, Trash2, Pin } from "lucide-react";
 
 export function HistoryList({ generations }: { generations: any[] }) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -34,10 +34,14 @@ export function HistoryList({ generations }: { generations: any[] }) {
     if (!confirm("Вы уверены, что хотите удалить это ТЗ?")) return;
     setIsDeleting(id);
     try {
-      await fetch(`/api/generation/${id}`, { method: "DELETE" });
-      router.refresh(); // Обновляем страницу, чтобы карточка исчезла
+      const res = await fetch(`/api/generation/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        router.refresh();
+      } else {
+        alert("Ошибка удаления");
+      }
     } catch (e) {
-      alert("Ошибка удаления");
+      alert("Ошибка сети");
     } finally {
       setIsDeleting(null);
     }
@@ -45,10 +49,14 @@ export function HistoryList({ generations }: { generations: any[] }) {
 
   const handlePin = async (id: string) => {
     try {
-      await fetch(`/api/generation/${id}`, { method: "PATCH" });
-      router.refresh(); // Обновляем, чтобы изменить сортировку
+      const res = await fetch(`/api/generation/${id}`, { method: "PATCH" });
+      if (res.ok) {
+        router.refresh();
+      } else {
+        alert("Ошибка закрепления");
+      }
     } catch (e) {
-      alert("Ошибка");
+      alert("Ошибка сети");
     }
   };
 
@@ -66,7 +74,6 @@ export function HistoryList({ generations }: { generations: any[] }) {
               <p className="font-medium text-zinc-200 text-sm md:text-base pr-10">Запрос: {gen.prompt}</p>
             </div>
             
-            {/* Кнопки управления (Удалить, Закрепить) */}
             <div className="flex items-center gap-1 opacity-50 group-hover:opacity-100 transition-opacity">
               <button onClick={() => handlePin(gen.id)} className={`p-2 rounded-lg transition-colors ${gen.isPinned ? 'text-emerald-500 bg-emerald-500/10' : 'text-zinc-500 hover:text-emerald-400 hover:bg-white/5'}`} title={gen.isPinned ? "Открепить" : "Закрепить"}>
                 <Pin size={16} className={gen.isPinned ? "fill-emerald-500" : ""} />
