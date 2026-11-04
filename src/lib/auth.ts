@@ -2,6 +2,7 @@ import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import GithubProvider from "next-auth/providers/github";
+import YandexProvider from "next-auth/providers/yandex"; // Если решил оставить Яндекс
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
@@ -36,11 +37,19 @@ export const authOptions: NextAuthOptions = {
       clientId: process.env.GITHUB_CLIENT_ID || "",
       clientSecret: process.env.GITHUB_CLIENT_SECRET || "",
       allowDangerousEmailAccountLinking: true,
-      issuer: "https://github.com/login/oauth", // <--- ЛЕЧИМ БАГ GITHUB (RFC 9207)
+      issuer: "https://github.com/login/oauth", // ЛЕЧИМ БАГ GITHUB (RFC 9207)
+    }),
+    YandexProvider({
+      clientId: process.env.YANDEX_CLIENT_ID || "",
+      clientSecret: process.env.YANDEX_CLIENT_SECRET || "",
+      allowDangerousEmailAccountLinking: true,
+      authorization: {
+        params: { scope: "login:email login:info" } // ЛЕЧИМ invalid_scope
+      }
     }),
   ],
   session: { strategy: "jwt" },
-  secret: process.env.NEXTAUTH_SECRET || "my_super_secret_key_12345",
+  secret: process.env.NEXTAUTH_SECRET || "my_super_secret_key_1234567890_fallback", // Длинный fallback
   // @ts-ignore
   trustHost: true,
   pages: {
