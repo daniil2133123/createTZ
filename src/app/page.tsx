@@ -41,15 +41,34 @@ export default function Home() {
   }, [loading, isTyping]);
 
   // Эффект печатной машинки
+   // Эффект печатной машинки
   useEffect(() => {
     if (!result) { setDisplayedText(""); return; }
-    if (skipAnimation) { setDisplayedText(result); setIsTyping(false); return; }
+
+    // Функция для вызова конфетти
+    const triggerConfetti = () => {
+      confetti({
+        particleCount: 40,
+        spread: 60,
+        origin: { y: 0.8 },
+        colors: ['#10b981', '#34d399', '#059669'],
+        scalar: 0.7,
+        gravity: 1.2,
+        ticks: 100
+      });
+    };
+
+    if (skipAnimation) { 
+      setDisplayedText(result); 
+      setIsTyping(false); 
+      triggerConfetti(); // <--- ВЫЗЫВАЕМ КОНФЕТТИ ПРИ ПРОПУСКЕ
+      return; 
+    }
     
     let currentIndex = 0;
     setDisplayedText("");
     setIsTyping(true);
 
-    // ИСПРАВЛЕННЫЙ ИНТЕРВАЛ
     const interval = setInterval(() => {
       setDisplayedText((prev) => prev + result[currentIndex]);
       currentIndex++;
@@ -59,19 +78,9 @@ export default function Home() {
       if (currentIndex >= result.length) { 
         clearInterval(interval); 
         setIsTyping(false); 
-        
-        // ПРЕМИАЛЬНОЕ КОНФЕТТИ
-        confetti({
-          particleCount: 40,
-          spread: 60,
-          origin: { y: 0.8 },
-          colors: ['#10b981', '#34d399', '#059669'],
-          scalar: 0.7,
-          gravity: 1.2,
-          ticks: 100
-        });
+        triggerConfetti(); // <--- ВЫЗЫВАЕМ КОНФЕТТИ ПРИ ОКОНЧАНИИ ТЕКСТА
       }
-    }, 10); // <-- Здесь ТОЛЬКО число 10
+    }, 10);
 
     return () => clearInterval(interval);
   }, [result, skipAnimation]);
