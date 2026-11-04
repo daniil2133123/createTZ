@@ -164,7 +164,7 @@ export default function Home() {
             className={`relative bg-[#050505] border border-white/10 rounded-2xl flex flex-col overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)] transition-all duration-300 
             ${displayedText && !isTyping ? 'md:cursor-pointer md:hover:ring-2 md:hover:ring-emerald-500/50' : ''}`}
           >
-            <div className="bg-[#121214] px-6 py-3.5 border-b border-white/5 flex items-center justify-between z-10">
+            <div className="bg-[#121214] px-6 py-3.5 border-b border-white/5 flex items-center justify-between relative z-30">
               <div className="flex items-center gap-2">
                 <Terminal size={16} className="text-emerald-500" />
                 <span className="text-sm font-semibold text-zinc-200">Результат</span>
@@ -225,7 +225,7 @@ export default function Home() {
             
             {/* Подсказка на весь экран - ТОЛЬКО ДЛЯ ПК (hidden lg:flex) */}
             {displayedText && !isTyping && (
-              <div className="hidden lg:flex absolute inset-0 bg-black/60 backdrop-blur-sm opacity-0 hover:opacity-100 transition-opacity duration-300 items-center justify-center z-20">
+             <div className="hidden lg:flex absolute inset-0 bg-black/60 backdrop-blur-sm opacity-0 hover:opacity-100 transition-opacity duration-300 items-center justify-center z-20">
                 <div className="bg-[#121214] border border-emerald-500/30 text-emerald-400 px-6 py-3 rounded-lg flex items-center gap-2 shadow-lg text-sm font-medium">
                   <Maximize2 size={18} /> Открыть на весь экран
                 </div>
