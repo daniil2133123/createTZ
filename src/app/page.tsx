@@ -4,7 +4,7 @@ import ReactMarkdown from "react-markdown";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import confetti from "canvas-confetti";
-import { Terminal, Loader2, Play, Maximize2, Minimize2, Cpu, Settings2, Activity, Sparkles, CheckCircle2, FastForward, Copy, Check, Download, LayoutTemplate, Printer, FileText, Share2, ClipboardPaste } from "lucide-react";
+import { Terminal, Loader2, Play, Maximize2, Minimize2, Cpu, Settings2, Activity, Sparkles, CheckCircle2, FastForward, Copy, Check, Download, LayoutTemplate, Printer, FileText, Share2, ClipboardPaste, Mic, MicOff } from "lucide-react";
 
 export default function Home() {
   const [loading, setLoading] = useState(false);
@@ -15,11 +15,14 @@ export default function Home() {
   const [isExpanded, setIsExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  // Состояние для переключения режимов
+  // Состояния для ввода
   const [inputMode, setInputMode] = useState<"structured" | "free">("structured");
-  
   const [formData, setFormData] = useState({ niche: "", goal: "", audience: "", specialRequests: "" });
   const [freeText, setFreeText] = useState("");
+  
+  // Состояние для микрофона
+  const [isListening, setIsListening] = useState(false);
+  const recognitionRef = useRef<any>(null);
 
   const { status } = useSession();
   const router = useRouter();
@@ -29,6 +32,50 @@ export default function Home() {
   useEffect(() => {
     if (status === "unauthenticated") router.push("/login");
   }, [status, router]);
+
+  // Инициализация распознавания голоса
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const SpeechRecognition = window.SpeechRecognition || (window as any).webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        recognitionRef.current = new SpeechRecognition();
+        recognitionRef.current.continuous = true;
+        recognitionRef.current.interimResults = true;
+        recognitionRef.current.lang = 'ru-RU';
+
+        recognitionRef.current.onresult = (event: any) => {
+          let currentTranscript = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            currentTranscript += event.results[i][0].transcript;
+          }
+          setFreeText((prev) => prev + " " + currentTranscript);
+        };
+
+        recognitionRef.current.onerror = (event: any) => {
+          console.error("Ошибка микрофона:", event.error);
+          setIsListening(false);
+        };
+
+        recognitionRef.current.onend = () => {
+          setIsListening(false);
+        };
+      }
+    }
+  }, []);
+
+  const toggleListening = () => {
+    if (isListening) {
+      recognitionRef.current?.stop();
+      setIsListening(false);
+    } else {
+      if (recognitionRef.current) {
+        recognitionRef.current.start();
+        setIsListening(true);
+      } else {
+        alert("Ваш браузер не поддерживает голосовой ввод. Используйте Chrome или Safari.");
+      }
+    }
+  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -92,7 +139,6 @@ export default function Home() {
     e.preventDefault();
     setLoading(true); setResult(""); setSkipAnimation(false);
     
-    // Формируем тело запроса в зависимости от режима
     const payload = inputMode === "structured" 
       ? formData 
       : { rawInput: freeText };
@@ -174,7 +220,6 @@ export default function Home() {
           {/* ЛЕВАЯ ПАНЕЛЬ */}
           <div className="relative bg-[#0c0c0e] border border-white/10 rounded-2xl flex flex-col overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)]">
             
-            {/* Табы для переключения режимов */}
             <div className="flex bg-[#121214] border-b border-white/5">
               <button 
                 onClick={() => setInputMode("structured")} 
@@ -195,7 +240,6 @@ export default function Home() {
                 
                 <div className="space-y-4 flex-1">
                   {inputMode === "structured" ? (
-                    // СТРУКТУРИРОВАННЫЙ ВВОД
                     <>
                       <div>
                         <label className="block text-[11px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">01. Сфера бизнеса</label>
@@ -215,16 +259,31 @@ export default function Home() {
                       </div>
                     </>
                   ) : (
-                    // СВОБОДНЫЙ ВВОД (PASTE)
-                    <div className="flex-1 flex flex-col">
+                    <div className="flex-1 flex flex-col relative">
                       <label className="block text-[11px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">Вставьте ваш бриф или описание</label>
-                      <textarea 
-                        value={freeText} 
-                        placeholder="Просто скопируйте текст от клиента и вставьте сюда. ИИ сам выделит главное и структурирует задачу." 
-                        className="w-full flex-1 min-h-[300px] p-4 rounded-lg text-sm bg-[#121214] border border-white/10 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 outline-none transition-all text-white placeholder:text-zinc-600 resize-none font-mono" 
-                        onChange={(e) => setFreeText(e.target.value)} 
-                        required
-                      />
+                      <div className="relative flex-1 flex flex-col">
+                        <textarea 
+                          value={freeText} 
+                          placeholder="Просто скопируйте текст от клиента и вставьте сюда. Или нажмите на микрофон и надиктуйте задачу." 
+                          className="w-full flex-1 min-h-[300px] p-4 pb-14 rounded-lg text-sm bg-[#121214] border border-white/10 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 outline-none transition-all text-white placeholder:text-zinc-600 resize-none font-mono" 
+                          onChange={(e) => setFreeText(e.target.value)} 
+                          required
+                        />
+                        {/* Кнопка микрофона */}
+                        <button
+                          type="button"
+                          onClick={toggleListening}
+                          className={`absolute bottom-3 right-3 p-3 rounded-full transition-all shadow-lg flex items-center justify-center ${
+                            isListening 
+                              ? "bg-red-500/20 text-red-500 border border-red-500/50 animate-pulse" 
+                              : "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 hover:bg-emerald-500/20"
+                          }`}
+                          title={isListening ? "Остановить запись" : "Начать голосовой ввод"}
+                        >
+                          {isListening ? <MicOff size={20} /> : <Mic size={20} />}
+                        </button>
+                      </div>
+                      {isListening && <p className="text-xs text-emerald-500 mt-2 animate-pulse text-right">Слушаю вас...</p>}
                     </div>
                   )}
                 </div>
@@ -300,7 +359,8 @@ export default function Home() {
               )}
 
               {displayedText && (
-                <div className="prose prose-invert prose-emerald max-w-none text-zinc-300 prose-headings:text-white prose-headings:font-semibold prose-sm">
+                /* ДОБАВИЛИ ОТСТУПЫ ДЛЯ ТЕКСТА */
+                <div className="prose prose-invert prose-emerald max-w-none text-zinc-300 prose-headings:text-white prose-headings:font-semibold prose-sm prose-p:my-3 prose-li:my-1.5 prose-headings:mt-6 prose-headings:mb-3">
                   <div className="text-emerald-500/40 mb-4 border-b border-white/10 pb-2">~ $ cat generated_spec.md</div>
                   <ReactMarkdown>{displayedText}</ReactMarkdown>
                   {isTyping && <span className="inline-block w-2 h-4 bg-emerald-500 animate-pulse ml-1 align-middle"></span>}
@@ -368,7 +428,7 @@ export default function Home() {
               </div>
             </div>
             <div ref={expandedTerminalRef} className="flex-1 p-8 md:p-12 overflow-y-auto font-sans text-base leading-relaxed text-zinc-300 scroll-smooth custom-scrollbar">
-              <div className="prose prose-invert prose-emerald max-w-none prose-headings:text-white prose-headings:font-bold prose-h1:text-3xl prose-h2:text-2xl prose-h3:text-xl prose-a:text-emerald-400 prose-pre:bg-[#121214] prose-pre:border prose-pre:border-white/10">
+              <div className="prose prose-invert prose-emerald max-w-none prose-headings:text-white prose-headings:font-bold prose-h1:text-3xl prose-h2:text-2xl prose-h3:text-xl prose-a:text-emerald-400 prose-pre:bg-[#121214] prose-pre:border prose-pre:border-white/10 prose-li:my-2 prose-p:my-4">
                 <ReactMarkdown>{displayedText}</ReactMarkdown>
               </div>
             </div>
