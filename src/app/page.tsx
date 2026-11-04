@@ -4,7 +4,7 @@ import ReactMarkdown from "react-markdown";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import confetti from "canvas-confetti";
-import { Terminal, Loader2, Play, Maximize2, Minimize2, Cpu, Settings2, Activity, Sparkles, CheckCircle2, FastForward, Copy, Check, Download, LayoutTemplate, Printer, FileText, Share2 } from "lucide-react";
+import { Terminal, Loader2, Play, Maximize2, Minimize2, Cpu, Settings2, Activity, Sparkles, CheckCircle2, FastForward, Copy, Check, Download, LayoutTemplate, Printer, FileText, Share2, ClipboardPaste } from "lucide-react";
 
 export default function Home() {
   const [loading, setLoading] = useState(false);
@@ -15,7 +15,12 @@ export default function Home() {
   const [isExpanded, setIsExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  // Состояние для переключения режимов
+  const [inputMode, setInputMode] = useState<"structured" | "free">("structured");
+  
   const [formData, setFormData] = useState({ niche: "", goal: "", audience: "", specialRequests: "" });
+  const [freeText, setFreeText] = useState("");
+
   const { status } = useSession();
   const router = useRouter();
   const terminalRef = useRef<HTMLDivElement>(null);
@@ -25,7 +30,6 @@ export default function Home() {
     if (status === "unauthenticated") router.push("/login");
   }, [status, router]);
 
-  // Горячие клавиши Ctrl+Enter
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
@@ -40,12 +44,9 @@ export default function Home() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [loading, isTyping]);
 
-  // Эффект печатной машинки
-   // Эффект печатной машинки
   useEffect(() => {
     if (!result) { setDisplayedText(""); return; }
 
-    // Функция для вызова конфетти
     const triggerConfetti = () => {
       confetti({
         particleCount: 40,
@@ -61,7 +62,7 @@ export default function Home() {
     if (skipAnimation) { 
       setDisplayedText(result); 
       setIsTyping(false); 
-      triggerConfetti(); // <--- ВЫЗЫВАЕМ КОНФЕТТИ ПРИ ПРОПУСКЕ
+      triggerConfetti(); 
       return; 
     }
     
@@ -78,7 +79,7 @@ export default function Home() {
       if (currentIndex >= result.length) { 
         clearInterval(interval); 
         setIsTyping(false); 
-        triggerConfetti(); // <--- ВЫЗЫВАЕМ КОНФЕТТИ ПРИ ОКОНЧАНИИ ТЕКСТА
+        triggerConfetti(); 
       }
     }, 10);
 
@@ -90,8 +91,14 @@ export default function Home() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true); setResult(""); setSkipAnimation(false);
+    
+    // Формируем тело запроса в зависимости от режима
+    const payload = inputMode === "structured" 
+      ? formData 
+      : { rawInput: freeText };
+
     try {
-      const res = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(formData) });
+      const res = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const data = await res.json();
       if (data.result) setResult(data.result);
       else alert(data.error || "Ошибка");
@@ -117,6 +124,7 @@ export default function Home() {
   };
 
   const applyTemplate = (type: string) => {
+    setInputMode("structured");
     if (type === "ecom") {
       setFormData({ niche: "E-commerce / Интернет-магазин", goal: "Увеличение конверсии и среднего чека", audience: "B2C клиенты, покупатели товаров онлайн", specialRequests: "Интеграция с CRM, корзина, онлайн-оплата" });
     } else if (type === "saas") {
@@ -165,36 +173,60 @@ export default function Home() {
           
           {/* ЛЕВАЯ ПАНЕЛЬ */}
           <div className="relative bg-[#0c0c0e] border border-white/10 rounded-2xl flex flex-col overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)]">
-            <div className="bg-[#121214] px-6 py-3.5 border-b border-white/5 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Settings2 size={16} className="text-emerald-500" />
-                <span className="text-sm font-semibold text-zinc-200">Параметры проекта</span>
-              </div>
-              <div className="flex items-center gap-1 text-[10px] text-zinc-500 font-mono">
-                <CheckCircle2 size={12} className="text-emerald-500" /> READY
-              </div>
+            
+            {/* Табы для переключения режимов */}
+            <div className="flex bg-[#121214] border-b border-white/5">
+              <button 
+                onClick={() => setInputMode("structured")} 
+                className={`flex-1 py-3 text-xs font-semibold flex items-center justify-center gap-2 transition-colors border-b-2 ${inputMode === "structured" ? "text-emerald-400 border-emerald-500 bg-white/5" : "text-zinc-500 border-transparent hover:text-zinc-300"}`}
+              >
+                <Settings2 size={14} /> Параметры
+              </button>
+              <button 
+                onClick={() => setInputMode("free")} 
+                className={`flex-1 py-3 text-xs font-semibold flex items-center justify-center gap-2 transition-colors border-b-2 ${inputMode === "free" ? "text-emerald-400 border-emerald-500 bg-white/5" : "text-zinc-500 border-transparent hover:text-zinc-300"}`}
+              >
+                <ClipboardPaste size={14} /> Свободный ввод
+              </button>
             </div>
             
             <div className="p-5 md:p-6 flex-1 flex flex-col lg:overflow-y-auto custom-scrollbar">
               <form onSubmit={handleSubmit} className="h-full flex flex-col">
                 
                 <div className="space-y-4 flex-1">
-                  <div>
-                    <label className="block text-[11px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">01. Сфера бизнеса</label>
-                    <input value={formData.niche} placeholder="Например: SaaS, E-commerce..." className="w-full p-3.5 rounded-lg text-sm bg-[#121214] border border-white/10 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 outline-none transition-all text-white placeholder:text-zinc-600" onChange={(e) => setFormData({...formData, niche: e.target.value})} required />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">02. Главная цель</label>
-                    <input value={formData.goal} placeholder="Например: Увеличение конверсии..." className="w-full p-3.5 rounded-lg text-sm bg-[#121214] border border-white/10 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 outline-none transition-all text-white placeholder:text-zinc-600" onChange={(e) => setFormData({...formData, goal: e.target.value})} required />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">03. Целевая аудитория</label>
-                    <input value={formData.audience} placeholder="Например: B2B, Enterprise..." className="w-full p-3.5 rounded-lg text-sm bg-[#121214] border border-white/10 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 outline-none transition-all text-white placeholder:text-zinc-600" onChange={(e) => setFormData({...formData, audience: e.target.value})} required />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">04. Особые требования <span className="text-zinc-600 font-normal lowercase">(опционально)</span></label>
-                    <textarea value={formData.specialRequests} placeholder="Например: Интеграция с 1С..." className="w-full h-24 p-3.5 rounded-lg text-sm bg-[#121214] border border-white/10 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 outline-none transition-all text-white placeholder:text-zinc-600 resize-none" onChange={(e) => setFormData({...formData, specialRequests: e.target.value})} />
-                  </div>
+                  {inputMode === "structured" ? (
+                    // СТРУКТУРИРОВАННЫЙ ВВОД
+                    <>
+                      <div>
+                        <label className="block text-[11px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">01. Сфера бизнеса</label>
+                        <input value={formData.niche} placeholder="Например: SaaS, E-commerce..." className="w-full p-3.5 rounded-lg text-sm bg-[#121214] border border-white/10 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 outline-none transition-all text-white placeholder:text-zinc-600" onChange={(e) => setFormData({...formData, niche: e.target.value})} required />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">02. Главная цель</label>
+                        <input value={formData.goal} placeholder="Например: Увеличение конверсии..." className="w-full p-3.5 rounded-lg text-sm bg-[#121214] border border-white/10 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 outline-none transition-all text-white placeholder:text-zinc-600" onChange={(e) => setFormData({...formData, goal: e.target.value})} required />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">03. Целевая аудитория</label>
+                        <input value={formData.audience} placeholder="Например: B2B, Enterprise..." className="w-full p-3.5 rounded-lg text-sm bg-[#121214] border border-white/10 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 outline-none transition-all text-white placeholder:text-zinc-600" onChange={(e) => setFormData({...formData, audience: e.target.value})} required />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">04. Особые требования <span className="text-zinc-600 font-normal lowercase">(опционально)</span></label>
+                        <textarea value={formData.specialRequests} placeholder="Например: Интеграция с 1С..." className="w-full h-24 p-3.5 rounded-lg text-sm bg-[#121214] border border-white/10 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 outline-none transition-all text-white placeholder:text-zinc-600 resize-none" onChange={(e) => setFormData({...formData, specialRequests: e.target.value})} />
+                      </div>
+                    </>
+                  ) : (
+                    // СВОБОДНЫЙ ВВОД (PASTE)
+                    <div className="flex-1 flex flex-col">
+                      <label className="block text-[11px] font-bold text-zinc-400 mb-1.5 uppercase tracking-wider">Вставьте ваш бриф или описание</label>
+                      <textarea 
+                        value={freeText} 
+                        placeholder="Просто скопируйте текст от клиента и вставьте сюда. ИИ сам выделит главное и структурирует задачу." 
+                        className="w-full flex-1 min-h-[300px] p-4 rounded-lg text-sm bg-[#121214] border border-white/10 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 outline-none transition-all text-white placeholder:text-zinc-600 resize-none font-mono" 
+                        onChange={(e) => setFreeText(e.target.value)} 
+                        required
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div className="pt-5 mt-auto border-t border-white/5">
