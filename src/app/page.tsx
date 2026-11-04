@@ -3,7 +3,8 @@ import { useState, useEffect, useRef } from "react";
 import ReactMarkdown from "react-markdown";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { Terminal, Loader2, Play, Maximize2, Minimize2, Cpu, Settings2, Activity, Sparkles, CheckCircle2, FastForward, Copy, Check, Download, LayoutTemplate, Printer } from "lucide-react";
+import confetti from "canvas-confetti";
+import { Terminal, Loader2, Play, Maximize2, Minimize2, Cpu, Settings2, Activity, Sparkles, CheckCircle2, FastForward, Copy, Check, Download, LayoutTemplate, Printer, FileText, Share2 } from "lucide-react";
 
 export default function Home() {
   const [loading, setLoading] = useState(false);
@@ -48,14 +49,29 @@ export default function Home() {
     setDisplayedText("");
     setIsTyping(true);
 
+    // ИСПРАВЛЕННЫЙ ИНТЕРВАЛ
     const interval = setInterval(() => {
       setDisplayedText((prev) => prev + result[currentIndex]);
       currentIndex++;
       if (terminalRef.current) terminalRef.current.scrollTop = terminalRef.current.scrollHeight;
       if (expandedTerminalRef.current) expandedTerminalRef.current.scrollTop = expandedTerminalRef.current.scrollHeight;
       
-      if (currentIndex >= result.length) { clearInterval(interval); setIsTyping(false); }
-    }, 10);
+      if (currentIndex >= result.length) { 
+        clearInterval(interval); 
+        setIsTyping(false); 
+        
+        // ПРЕМИАЛЬНОЕ КОНФЕТТИ
+        confetti({
+          particleCount: 40,
+          spread: 60,
+          origin: { y: 0.8 },
+          colors: ['#10b981', '#34d399', '#059669'],
+          scalar: 0.7,
+          gravity: 1.2,
+          ticks: 100
+        });
+      }
+    }, 10); // <-- Здесь ТОЛЬКО число 10
 
     return () => clearInterval(interval);
   }, [result, skipAnimation]);
@@ -185,7 +201,6 @@ export default function Home() {
           {/* ПРАВАЯ ПАНЕЛЬ (Терминал) */}
           <div onClick={handleTerminalClick} className={`relative bg-[#050505] border border-white/10 rounded-2xl flex flex-col overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)] transition-all duration-300 ${displayedText && !isTyping ? 'md:cursor-pointer md:hover:ring-2 md:hover:ring-emerald-500/50' : ''}`}>
             
-            {/* ШАПКА ТЕРМИНАЛА (z-30, чтобы кнопки были сверху) */}
             <div className="bg-[#121214] px-6 py-3.5 border-b border-white/5 flex items-center justify-between relative z-30">
               <div className="flex items-center gap-2">
                 <Terminal size={16} className="text-emerald-500" />
@@ -232,10 +247,14 @@ export default function Home() {
               )}
               
               {loading && !displayedText && (
-                <div className="text-emerald-500/80 animate-pulse text-xs space-y-2 mt-4">
-                  <p className="flex items-center gap-2"><Loader2 size={12} className="animate-spin"/> Отправка параметров...</p>
-                  <p className="flex items-center gap-2"><Loader2 size={12} className="animate-spin"/> Формирование структуры...</p>
-                  <p className="flex items-center gap-2"><Loader2 size={12} className="animate-spin"/> Генерация текста...</p>
+                <div className="space-y-4 mt-4 animate-pulse">
+                  <div className="h-4 bg-white/10 rounded w-3/4"></div>
+                  <div className="h-4 bg-white/5 rounded w-1/2"></div>
+                  <div className="h-4 bg-white/10 rounded w-5/6"></div>
+                  <div className="h-4 bg-white/5 rounded w-2/3"></div>
+                  <div className="h-4 bg-white/10 rounded w-4/5"></div>
+                  <div className="mt-8 h-4 bg-white/5 rounded w-1/3"></div>
+                  <div className="h-4 bg-white/10 rounded w-full"></div>
                 </div>
               )}
 
@@ -253,7 +272,6 @@ export default function Home() {
               <span className={isTyping ? "text-emerald-400" : ""}>{isTyping ? "STREAMING" : "IDLE"}</span>
             </div>
             
-            {/* ОВЕРЛЕЙ (z-20, чтобы не перекрывать кнопки) */}
             {displayedText && !isTyping && (
               <div className="hidden lg:flex absolute inset-0 bg-black/60 backdrop-blur-sm opacity-0 hover:opacity-100 transition-opacity duration-300 items-center justify-center z-20">
                 <div className="bg-[#121214] border border-emerald-500/30 text-emerald-400 px-6 py-3 rounded-lg flex items-center gap-2 shadow-lg text-sm font-medium">
@@ -264,9 +282,35 @@ export default function Home() {
           </div>
 
         </div>
+
+        {/* Блок преимуществ */}
+        <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="bg-[#0c0c0e] p-6 rounded-2xl border border-white/5 hover:border-emerald-500/30 transition-colors">
+            <div className="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center mb-4 text-emerald-500">
+              <Activity size={24} />
+            </div>
+            <h3 className="text-white font-bold mb-2">Экономит 3 часа</h3>
+            <p className="text-sm text-zinc-500">Забудьте про долгие созвоны и ручное написание брифов. ИИ сделает всё за секунды.</p>
+          </div>
+          <div className="bg-[#0c0c0e] p-6 rounded-2xl border border-white/5 hover:border-emerald-500/30 transition-colors">
+            <div className="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center mb-4 text-blue-500">
+              <FileText size={24} />
+            </div>
+            <h3 className="text-white font-bold mb-2">Смета и сроки</h3>
+            <p className="text-sm text-zinc-500">В каждом ТЗ есть таблица с бюджетом и этапами. Готовый документ для инвестора или заказчика.</p>
+          </div>
+          <div className="bg-[#0c0c0e] p-6 rounded-2xl border border-white/5 hover:border-emerald-500/30 transition-colors">
+            <div className="w-12 h-12 bg-purple-500/10 rounded-xl flex items-center justify-center mb-4 text-purple-500">
+              <Share2 size={24} />
+            </div>
+            <h3 className="text-white font-bold mb-2">Легкий экспорт</h3>
+            <p className="text-sm text-zinc-500">Скачивайте в PDF, Markdown или отправляйте публичную ссылку клиенту в один клик.</p>
+          </div>
+        </div>
+
       </div>
 
-      {/* Модалка (полноэкранный режим) */}
+      {/* Модалка */}
       {isExpanded && (
         <div className="hidden lg:flex fixed inset-0 z-[100] items-center justify-center bg-black/80 backdrop-blur-md p-4 md:p-10 animate-in fade-in duration-300">
           <div className="bg-[#09090b] border border-emerald-500/30 w-full max-w-5xl h-full rounded-2xl flex flex-col overflow-hidden shadow-2xl relative">

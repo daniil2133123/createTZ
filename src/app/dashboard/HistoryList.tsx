@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { ChevronRight, Copy, Check, Download, Printer } from "lucide-react";
+import { ChevronRight, Copy, Check, Download, Printer, Share2 } from "lucide-react";
 
 export function HistoryList({ generations }: { generations: any[] }) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -19,6 +19,12 @@ export function HistoryList({ generations }: { generations: any[] }) {
     a.download = `specification_${id}.md`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleShare = (id: string) => {
+    const url = `${window.location.origin}/share/${id}`;
+    navigator.clipboard.writeText(url);
+    alert("Ссылка на ТЗ скопирована! Теперь её можно отправить клиенту.");
   };
 
   return (
@@ -41,7 +47,7 @@ export function HistoryList({ generations }: { generations: any[] }) {
             </summary>
             
             <div className="mt-4">
-              <div className="flex items-center gap-2 mb-3">
+              <div className="flex items-center gap-2 mb-3 flex-wrap">
                 <button onClick={() => handleCopy(gen.id, gen.result)} className="text-zinc-400 hover:text-emerald-400 bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-2 text-xs font-medium border border-white/5">
                   {copiedId === gen.id ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />} Копировать
                 </button>
@@ -50,6 +56,10 @@ export function HistoryList({ generations }: { generations: any[] }) {
                 </button>
                 <button onClick={() => window.print()} className="text-zinc-400 hover:text-emerald-400 bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-2 text-xs font-medium border border-white/5">
                   <Printer size={14} /> PDF
+                </button>
+                {/* Кнопка Share */}
+                <button onClick={() => handleShare(gen.id)} className="text-zinc-400 hover:text-white bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-2 text-xs font-medium border border-emerald-500/20">
+                  <Share2 size={14} /> Поделиться
                 </button>
               </div>
 
