@@ -61,6 +61,7 @@ model Generation {
   id        String   @id @default(cuid())
   prompt    String
   result    String
+  isPinned  Boolean  @default(false) // <--- ДОБАВЬ ЭТУ СТРОКУ
   createdAt DateTime @default(now())
   userId    String
   user      User     @relation(fields: [userId], references: [id])

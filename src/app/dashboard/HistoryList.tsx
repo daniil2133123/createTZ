@@ -1,9 +1,12 @@
 "use client";
 import { useState } from "react";
-import { ChevronRight, Copy, Check, Download, Printer, Share2 } from "lucide-react";
+import { ChevronRight, Copy, Check, Download, Printer, Share2, Trash2, Pin } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export function HistoryList({ generations }: { generations: any[] }) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState<string | null>(null);
+  const router = useRouter();
 
   const handleCopy = (id: string, text: string) => {
     navigator.clipboard.writeText(text);
@@ -27,16 +30,50 @@ export function HistoryList({ generations }: { generations: any[] }) {
     alert("Ссылка на ТЗ скопирована! Теперь её можно отправить клиенту.");
   };
 
+  const handleDelete = async (id: string) => {
+    if (!confirm("Вы уверены, что хотите удалить это ТЗ?")) return;
+    setIsDeleting(id);
+    try {
+      await fetch(`/api/generation/${id}`, { method: "DELETE" });
+      router.refresh(); // Обновляем страницу, чтобы карточка исчезла
+    } catch (e) {
+      alert("Ошибка удаления");
+    } finally {
+      setIsDeleting(null);
+    }
+  };
+
+  const handlePin = async (id: string) => {
+    try {
+      await fetch(`/api/generation/${id}`, { method: "PATCH" });
+      router.refresh(); // Обновляем, чтобы изменить сортировку
+    } catch (e) {
+      alert("Ошибка");
+    }
+  };
+
   return (
     <>
       {generations.map((gen) => (
-        <div key={gen.id} className="bg-[#121214] p-6 rounded-2xl border border-white/10 hover:border-emerald-500/30 transition-colors shadow-lg group">
+        <div key={gen.id} className={`bg-[#121214] p-6 rounded-2xl border transition-colors shadow-lg group ${gen.isPinned ? 'border-emerald-500/50' : 'border-white/10 hover:border-emerald-500/30'}`}>
+          
           <div className="flex justify-between items-start mb-4">
             <div>
-              <p className="text-[10px] font-mono text-emerald-500 mb-2 tracking-wider uppercase">
+              <p className="text-[10px] font-mono text-emerald-500 mb-2 tracking-wider uppercase flex items-center gap-2">
                 {new Date(gen.createdAt).toLocaleDateString("ru-RU", { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                {gen.isPinned && <span className="bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded text-[9px]">ЗАКРЕПЛЕНО</span>}
               </p>
-              <p className="font-medium text-zinc-200 text-sm md:text-base">Запрос: {gen.prompt}</p>
+              <p className="font-medium text-zinc-200 text-sm md:text-base pr-10">Запрос: {gen.prompt}</p>
+            </div>
+            
+            {/* Кнопки управления (Удалить, Закрепить) */}
+            <div className="flex items-center gap-1 opacity-50 group-hover:opacity-100 transition-opacity">
+              <button onClick={() => handlePin(gen.id)} className={`p-2 rounded-lg transition-colors ${gen.isPinned ? 'text-emerald-500 bg-emerald-500/10' : 'text-zinc-500 hover:text-emerald-400 hover:bg-white/5'}`} title={gen.isPinned ? "Открепить" : "Закрепить"}>
+                <Pin size={16} className={gen.isPinned ? "fill-emerald-500" : ""} />
+              </button>
+              <button onClick={() => handleDelete(gen.id)} disabled={isDeleting === gen.id} className="p-2 text-zinc-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors disabled:opacity-50" title="Удалить">
+                <Trash2 size={16} />
+              </button>
             </div>
           </div>
           
@@ -57,7 +94,6 @@ export function HistoryList({ generations }: { generations: any[] }) {
                 <button onClick={() => window.print()} className="text-zinc-400 hover:text-emerald-400 bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-2 text-xs font-medium border border-white/5">
                   <Printer size={14} /> PDF
                 </button>
-                {/* Кнопка Share */}
                 <button onClick={() => handleShare(gen.id)} className="text-zinc-400 hover:text-white bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-2 text-xs font-medium border border-emerald-500/20">
                   <Share2 size={14} /> Поделиться
                 </button>

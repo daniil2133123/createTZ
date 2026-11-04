@@ -12,9 +12,16 @@ export default async function Dashboard() {
   const session = await getServerSession(authOptions);
   if (!session || !session.user?.email) redirect("/login");
 
-  const user = await prisma.user.findUnique({
+    const user = await prisma.user.findUnique({
     where: { email: session.user.email },
-    include: { generations: { orderBy: { createdAt: "desc" } } }
+    include: { 
+      generations: { 
+        orderBy: [
+          { isPinned: "desc" }, // Сначала закрепленные
+          { createdAt: "desc" } // Потом новые
+        ] 
+      } 
+    }
   });
 
   return (

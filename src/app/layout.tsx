@@ -9,8 +9,21 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" }); // Настраиваем моношрифт
 
 export const metadata: Metadata = {
-  title: "AI Project Architect",
-  description: "Генерация ТЗ на уровне Senior",
+  title: "AI Project Architect | ИИ-Генератор ТЗ",
+  description: "Создайте профессиональное техническое задание за 2 минуты с помощью GigaChat.",
+  // Вот эти строчки отвечают за иконки
+  icons: {
+    icon: "/favicon.ico",
+    apple: "/apple-icon.png", // <--- Сюда мы прописываем нашу новую иконку для iPhone
+  },
+  openGraph: {
+    title: "AI Project Architect",
+    description: "Создайте идеальное ТЗ за 2 минуты.",
+    url: "https://createtz-production.up.railway.app",
+    siteName: "AI Project Architect",
+    locale: "ru_RU",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
