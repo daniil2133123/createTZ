@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 
-const prisma = new PrismaClient();
 
 export async function POST(req: Request) {
   try {
@@ -14,9 +13,7 @@ export async function POST(req: Request) {
     });
     
     return NextResponse.json({ message: "Успех" }, { status: 201 });
-  } catch (error: any) {
-    console.error("🔴 ОШИБКА РЕГИСТРАЦИИ:", error.message);
-    // Возвращаем настоящую ошибку, чтобы увидеть её на сайте
-    return NextResponse.json({ error: error.message || "Ошибка сервера" }, { status: 500 });
+  } catch (e) {
+    return NextResponse.json({ error: "Пользователь существует" }, { status: 400 });
   }
 }

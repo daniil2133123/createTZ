@@ -7,7 +7,11 @@ export default withAuth({
 });
 
 export const config = {
+  // Защищаем только эти страницы (генератор и кабинет)
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|login|register|share).*)",
+    "/generate/:path*", 
+    "/dashboard/:path*", 
+    "/settings/:path*", 
+    "/admin/:path*"
   ],
 };
