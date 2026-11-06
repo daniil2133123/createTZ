@@ -10,6 +10,7 @@ const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" }
 
 export const metadata: Metadata = {
   title: "AI Project Architect | ИИ-Генератор ТЗ",
+  metadataBase: new URL('https://createtz-production.up.railway.app'),
   description: "Создайте профессиональное техническое задание за 2 минуты с помощью GigaChat.",
   // Вот эти строчки отвечают за иконки
   icons: {
