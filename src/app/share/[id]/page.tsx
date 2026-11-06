@@ -3,9 +3,49 @@ import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import Link from "next/link";
 import { Terminal, ArrowLeft } from "lucide-react";
+import { Metadata } from "next"; // <-- Добавили импорт
 
 const prisma = new PrismaClient();
 
+// 1. ДОБАВЛЯЕМ ГЕНЕРАЦИЮ МЕТА-ТЕГОВ (Для Telegram/WhatsApp)
+export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+  const generation = await prisma.generation.findUnique({
+    where: { id: params.id },
+  });
+
+  if (!generation) {
+    return {
+      title: 'ТЗ не найдено | TZ-Generator',
+    };
+  }
+
+  // Берем первые 100 символов из запроса для описания
+  const shortDescription = `Запрос: ${generation.prompt.substring(0, 100)}...`;
+
+  return {
+    title: 'Техническое Задание | TZ-Generator',
+    description: shortDescription,
+    openGraph: {
+      title: 'Сгенерировано в TZ-Generator',
+      description: shortDescription,
+      url: `https://createtz-production.up.railway.app/share/${params.id}`,
+      siteName: 'TZ-Generator',
+      images: [
+        {
+          // Сюда ссылка на картинку-превью
+          url: 'https://createtz-production.up.railway.app/og-image.png', 
+          width: 1200,
+          height: 630,
+          alt: 'TZ-Generator',
+        },
+      ],
+      locale: 'ru_RU',
+      type: 'website',
+    },
+  };
+}
+
+// 2. ТВОЙ ОСНОВНОЙ КОМПОНЕНТ (БЕЗ ИЗМЕНЕНИЙ)
 export default async function SharePage({ params }: { params: { id: string } }) {
   const generation = await prisma.generation.findUnique({
     where: { id: params.id },
